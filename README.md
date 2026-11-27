@@ -58,7 +58,8 @@ general-purpose multilingual number-to-words package on
 
 ## Install
 
-Add it to your `moon.mod` (requires the MoonBit toolchain ≥ 0.1.20260921).
+Add it to your `moon.mod` (requires the MoonBit toolchain `moonc` ≥
+`1.0.0-rc1`, i.e. `moon` ≥ `0.1.20261126`).
 
 The latest published release is **0.1.1** — 36 language codes and 520 currency
 entries (519 code pairs, including Arabic's `SR` default and its ISO alias
@@ -577,6 +578,7 @@ cross-language comparison. Regenerate them with
 ## Development
 
 ```bash
+moon check         # type-check the library, CLI and examples
 moon test          # 255 tests, including 40736 differential comparisons
 moon build         # build the library + CLI
 moon run cmd/main -- 1234 --lang en
@@ -585,6 +587,14 @@ moon run cmd/main -- 1234 --lang en
 pip install num2words==0.5.14
 python tools/gen_fixtures.py
 ```
+
+`preferred_target` is `native`, which needs MSVC on Windows and a C toolchain
+elsewhere. On a Windows machine without MSVC, run the tests on the
+platform-neutral backend instead: `moon test --target wasm-gc`.
+
+The GitHub Actions workflow
+([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs `moon check`,
+`moon build` and `moon test` on `ubuntu-latest` and `windows-latest`.
 
 The differential run and its documented comparison rules (Italian accents,
 Portuguese punctuation and long scale, Simplified Chinese character mapping,

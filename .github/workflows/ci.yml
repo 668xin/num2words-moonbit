@@ -11,12 +11,18 @@ jobs:
     name: moon test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
+    env:
+      # Acceptance requires moonc >= 1.0.0-rc1; pin the exact build so the
+      # check/build/test results stay reproducible.
+      MOONBIT_INSTALL_VERSION: 1.0.0-rc1+3c0520448
     strategy:
       fail-fast: false
       matrix:
-        # Pin macOS explicitly: `macos-latest` repeatedly queued without a
-        # runner and was cancelled after 15 minutes, while Linux/Windows ran.
-        os: [ubuntu-latest, windows-latest, macos-14]
+        # macOS runners are unavailable to this account: every macOS job was
+        # cancelled with zero steps started, which turned the whole run into
+        # `cancelled`. Linux and Windows runners do run, so the matrix is
+        # limited to them.
+        os: [ubuntu-latest, windows-latest]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -37,13 +43,16 @@ jobs:
           "$HOME\.moon\bin" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
 
       - name: Show MoonBit version
-        run: moon version
-
-      - name: Run tests
-        run: moon test
+        run: moon version --all
 
       - name: Check types
         run: moon check
+
+      - name: Build library, CLI and examples
+        run: moon build
+
+      - name: Run tests
+        run: moon test
 
       - name: Smoke test examples and CLI
         run: |

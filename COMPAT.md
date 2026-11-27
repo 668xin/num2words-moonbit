@@ -414,8 +414,8 @@ moon test          # 255 tests, 40736 differential comparisons
 moon build         # library + CLI
 ```
 
-CI runs `moon test` on ubuntu, macOS and Windows. The fixtures are committed, so
-reviewers do not need Python; regenerate them with:
+CI runs `moon check`, `moon build` and `moon test` on ubuntu and Windows. The
+fixtures are committed, so reviewers do not need Python; regenerate them with:
 
 ```bash
 pip install num2words==0.5.14

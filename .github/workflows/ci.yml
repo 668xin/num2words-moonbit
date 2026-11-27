@@ -18,11 +18,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macOS runners are unavailable to this account: every macOS job was
-        # cancelled with zero steps started, which turned the whole run into
-        # `cancelled`. Linux and Windows runners do run, so the matrix is
-        # limited to them.
-        os: [ubuntu-latest, windows-latest]
+        # macOS ran green on 2026-11-14, then jobs were cancelled with zero
+        # steps started for several days. Re-added to re-check availability.
+        os: [ubuntu-latest, windows-latest, macos-14]
     steps:
       - name: Checkout
         uses: actions/checkout@v4

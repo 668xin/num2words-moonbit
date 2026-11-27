@@ -23,7 +23,7 @@
 | 货币       | 33 个语言代码、520 项（519 个代码对，含阿拉伯语 `SR` 默认与 ISO 别名 `SAR`，另加波斯语无代码土曼）：en/ro/hu 各 20、fr/de 各 5、it/nl 各 4、es 171、ru 8、pt 1、pt_PT 5、tr 1、ja 1、ko 3、he 3、eo 5、no 1、da 1、id 1、fi 24、zh/zh_TW 各 17、cs 2、sk 1、sr 3、lt 6、az 1、be 8、pl 3、uk 150、th 3、ar 5、fa 1（土曼，无 ISO 代码）             |
 | API        | `num2words`(BigInt) / `num2words_int` / `num2words_float` / `num2words_str` / `num2words_str_checked` / `num2words_currency` / `is_valid_number` |
 | 输入与错误 | 仅接受 `-?\d+(\.\d+)?`；非法输入或超量级返回 `""`，`_checked` 版返回 `Err(具体原因)`；CLI 将 `error:` 写入 stderr                                |
-| 测试       | 255 个 whitebox 测试 + 40736 条上游差分；CI（ubuntu / Windows）跑 `moon check` / `moon build` / `moon test`                                    |
+| 测试       | 255 个 whitebox 测试 + 40736 条上游差分；三平台 CI（ubuntu / macOS / Windows）跑 `moon check` / `moon build` / `moon test`                                    |
 | 工具       | CLI（`--lang` / `--to` / `--currency` / `--help`）、可运行示例、微基准                                                                           |
 
 ## 预期验收产物
@@ -31,7 +31,7 @@
 - 公开仓库与 `moon.mod` 元数据。
 - 36 个语言代码在各自上限内输出正确；非法 / 越界输入返回明确错误而非崩溃。
 - `COMPAT.md`（兼容矩阵与差异清单）与 `DIFF_REPORT.md`（差分方法、覆盖范围与结果）。
-- 255 个测试与 CI（ubuntu / Windows，检查 + 构建 + 测试）记录，含 40736 条与上游的差分对照。
+- 255 个测试与三平台 CI（ubuntu / macOS / Windows，检查 + 构建 + 测试）记录，含 40736 条与上游的差分对照。
 - 完整 README + **LGPL-2.1 LICENSE**（与上游一致）+ 来源署名。
 
 ## 验收边界

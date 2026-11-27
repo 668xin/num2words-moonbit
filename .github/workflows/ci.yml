@@ -18,8 +18,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macOS ran green on 2026-11-14, then jobs were cancelled with zero
-        # steps started for several days. Re-added to re-check availability.
+        # `macos-14` no longer gets a runner on this account: its jobs are
+        # cancelled with zero steps started. `macos-latest` does get one and
+        # runs the full check/build/test sequence, so keep the floating label.
         os: [ubuntu-latest, windows-latest, macos-latest]
     steps:
       - name: Checkout

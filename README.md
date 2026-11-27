@@ -594,7 +594,8 @@ platform-neutral backend instead: `moon test --target wasm-gc`.
 
 The GitHub Actions workflow
 ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs `moon check`,
-`moon build` and `moon test` on `ubuntu-latest` and `windows-latest`.
+`moon build` and `moon test` on `ubuntu-latest`, `windows-latest` and
+`macos-latest`, plus a CLI/example smoke test.
 
 The differential run and its documented comparison rules (Italian accents,
 Portuguese punctuation and long scale, Simplified Chinese character mapping,

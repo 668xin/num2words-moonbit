@@ -26,12 +26,19 @@
 
 ///|
 /// True when `s` is non-empty and made only of ASCII digits.
+///
+/// The characters are visited as Unicode scalar values. Slicing with
+/// `s[i:i + 1]` is not safe here: `length()` counts UTF-16 code units, so a
+/// character outside the BMP (emoji, CJK ext-B, math/music symbols) occupies
+/// two units and every slice through it yields `""` — and `contains("")` is
+/// always true, which let any astral-plane character pass as a digit.
 fn all_digits(s : String) -> Bool {
   if s.length() == 0 {
     return false
   }
-  for i = 0; i < s.length(); i = i + 1 {
-    if !"0123456789".contains(s[i:i + 1].to_owned()) {
+  for c in s {
+    let v = c.to_int()
+    if v < 0x30 || v > 0x39 {
       return false
     }
   }
@@ -41,11 +48,7 @@ fn all_digits(s : String) -> Bool {
 ///|
 /// True for an integer literal: an optional leading `-` followed by digits.
 fn is_int_part(s : String) -> Bool {
-  let body = if s.length() > 0 && s[0:1].to_owned() == "-" {
-    s[1:s.length()].to_owned()
-  } else {
-    s
-  }
+  let body = if s.has_prefix("-") { s[1:s.length()].to_owned() } else { s }
   all_digits(body)
 }
 
@@ -169,23 +172,22 @@ fn negative_prefix(l : Lang) -> String {
 
 ///|
 /// Spell the fractional digits of a decimal: `"5"` -> `" point five"`.
+/// `frac` has already been validated by `all_digits`, so it is plain ASCII.
 fn decimal_tail(l : Lang, frac : String) -> String {
   match l.variant {
     // CJK (except Korean) writes the point and digits without spaces: 零点五.
     Zh | ZhTw | Ja => {
       let mut out = l.decimal
-      for i = 0; i < frac.length(); i = i + 1 {
-        let d = BigInt::from_string(frac[i:i + 1].to_owned()).to_int()
-        out = out + l.ones[d]
+      for c in frac {
+        out = out + l.ones[c.to_int() - 0x30]
       }
       out
     }
     // Korean spaces the point and every digit: 천이백삼십사 점 오 육.
     _ => {
       let mut out = " " + l.decimal
-      for i = 0; i < frac.length(); i = i + 1 {
-        let d = BigInt::from_string(frac[i:i + 1].to_owned()).to_int()
-        out = out + " " + l.ones[d]
+      for c in frac {
+        out = out + " " + l.ones[c.to_int() - 0x30]
       }
       out
     }

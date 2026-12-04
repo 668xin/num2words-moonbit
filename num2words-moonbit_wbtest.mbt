@@ -811,6 +811,39 @@ test "input validation rejects malformed numbers" {
 }
 
 ///|
+test "input validation rejects non-BMP characters" {
+  // Every character above U+FFFF (emoji, CJK ext-B, math/music symbols) must be
+  // rejected: UTF-16 slicing used to degrade them to "" and `contains("")` is
+  // always true, which let them pass as digits.
+  assert_eq(is_valid_number("😀"), false)
+  assert_eq(is_valid_number("1😀"), false)
+  assert_eq(is_valid_number("12.😀"), false)
+  assert_eq(is_valid_number("12.34😀"), false)
+  assert_eq(is_valid_number("𝟙"), false)
+  assert_eq(is_valid_number("𠮷"), false)
+  assert_eq(is_valid_number("𝄞"), false)
+  // BMP non-digits stay rejected.
+  assert_eq(is_valid_number("１２３"), false)
+  assert_eq(is_valid_number("١٢٣"), false)
+  assert_eq(is_valid_number("一二三"), false)
+  assert_eq(is_valid_number("1中"), false)
+  // No entry point may abort on them.
+  assert_eq(num2words_str("1😀", "en", "cardinal"), "")
+  assert_eq(
+    num2words_str_checked("1😀", "en", "cardinal"),
+    Err("invalid number: 1😀"),
+  )
+  assert_eq(
+    num2words_currency("12.😀", "en", "EUR"),
+    Err("invalid number: 12.😀"),
+  )
+  assert_eq(
+    num2words_str_checked("12.34😀", "en", "currency"),
+    Err("invalid number: 12.34😀"),
+  )
+}
+
+///|
 test "malformed input returns empty string instead of aborting" {
   assert_eq(num2words_str("abc", "en", "cardinal"), "")
   assert_eq(num2words_str("1.2.3", "en", "cardinal"), "")

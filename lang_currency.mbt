@@ -1584,8 +1584,8 @@ fn currency_fraction_nonzero(amount : String) -> Bool {
     return false
   }
   let frac = parts[1]
-  for i = 0; i < frac.length(); i = i + 1 {
-    if frac[i:i + 1].to_owned() != "0" {
+  for c in frac {
+    if c.to_int() != 0x30 {
       return true
     }
   }

@@ -43,6 +43,23 @@ fn usage() -> Unit {
 }
 
 ///|
+/// Index of the first real argument in `@env.args()`.
+///
+/// Native `argv` starts with the program path, so skipping one entry is enough.
+/// On the js backend `process.argv` starts with the interpreter and the entry
+/// script (`node .../main.js`), so two entries have to be skipped — otherwise
+/// the script path is parsed as the number and the actual value is ignored.
+fn first_arg_index(argv : Array[String]) -> Int {
+  if argv.length() >= 2 &&
+    argv[0].contains("node") &&
+    (argv[1].has_suffix(".js") || argv[1].has_suffix(".mjs")) {
+    2
+  } else {
+    1
+  }
+}
+
+///|
 /// Parse `--lang` / `--to` / `--currency` / `--help` flags plus a single
 /// positional value. Returns (value, lang, to, currency, help).
 fn parse_opts(argv : Array[String]) -> (String, String, String, String, Bool) {
@@ -51,7 +68,7 @@ fn parse_opts(argv : Array[String]) -> (String, String, String, String, Bool) {
   let mut to = "cardinal"
   let mut currency = ""
   let mut help = false
-  let mut i = 1 // skip argv[0] (program name)
+  let mut i = first_arg_index(argv)
   while i < argv.length() {
     let a = argv[i]
     if a == "--help" || a == "-h" {

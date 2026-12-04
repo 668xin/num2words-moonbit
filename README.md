@@ -61,14 +61,18 @@ general-purpose multilingual number-to-words package on
 Add it to your `moon.mod` (requires the MoonBit toolchain `moonc` ≥
 `1.0.0-rc1`, i.e. `moon` ≥ `0.1.20261126`).
 
-The latest published release is **0.1.2** — 36 language codes and 520 currency
-entries (519 code pairs, including Arabic's `SR` default and its ISO alias
-`SAR`, plus Persian's code-less toman mode), re-cut so the registry build is
-verified with `moonc` 1.0.0-rc1. `0.1.1` carries the same feature set and
-`0.1.0` predates this rework (seven language codes only).
+The latest published release is **0.1.3** — a bugfix release. String inputs
+containing characters outside the BMP (emoji, CJK ext-B, math/music symbols)
+used to pass `is_valid_number` and then abort inside `BigInt::from_string`, or
+— on the currency path — silently return the wrong amount; every entry point now
+rejects them. The js-backend CLI also no longer mistakes its own script path for
+the number. `0.1.2` carries the same feature set: 36 language codes and 520
+currency entries (519 code pairs, including Arabic's `SR` default and its ISO
+alias `SAR`, plus Persian's code-less toman mode). `0.1.0` predates this rework
+(seven language codes only).
 
 ```bash
-moon add 668xin/num2words-moonbit   # resolves to 0.1.2
+moon add 668xin/num2words-moonbit   # resolves to 0.1.3
 ```
 
 Then import it in your package:
@@ -146,7 +150,10 @@ The string entry points accept exactly:
 ```
 
 Everything else is **rejected**: `""`, `"-"`, `"."`, `".5"`, `"5."`,
-`"1.2.3"`, `"12a"`, `"abc"`, `"--5"`, `"1,234"`.
+`"1.2.3"`, `"12a"`, `"abc"`, `"--5"`, `"1,234"`, and anything non-ASCII —
+full-width `１２３`, Arabic-Indic `١٢٣`, Chinese numerals `一二三`, and
+characters outside the BMP (emoji, CJK ext-B, math/music symbols) — so no input
+can reach `BigInt` unparsed.
 
 ### Behaviour on invalid input
 
@@ -248,9 +255,10 @@ power of 1000 for most languages, and of 10⁴ for Chinese, Japanese and Korean.
   out of scope (see [COMPAT.md](COMPAT.md)).
 - **Magnitudes are bounded** by each language's scale-word table — see
   *Supported magnitude* above. "Arbitrarily large" is **not** claimed.
-- **Release status**: mooncakes.io carries `0.1.2` (36 language codes, 520
-  currency entries, built with `moonc` 1.0.0-rc1); `0.1.1` has the same code,
-  and `0.1.0` is the pre-rework release with seven language codes.
+- **Release status**: mooncakes.io carries `0.1.3` (the non-BMP validation fix
+  and the js CLI argument fix; 36 language codes, 520 currency entries);
+  `0.1.2` has the same feature set without those fixes, and `0.1.0` is the
+  pre-rework release with seven language codes.
 - **Chinese is post-0.5.14**: upstream 0.5.14 has no Chinese module, so `zh`
   (Simplified) and `zh_TW` (Traditional) follow the `lang_ZH.py` added on
   upstream master, including its 元/角/分 currency split. `zh` maps the
